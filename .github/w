@@ -1,0 +1,374 @@
+import sys
+from PyQt5.QtWidgets import (
+    QApplication, QWidget, QVBoxLayout, QHBoxLayout,
+    QPushButton, QTextEdit, QLabel, QLineEdit, QMessageBox,
+    QListWidget
+)
+from PyQt5.QtGui import QPalette, QColor
+from PyQt5.QtCore import QTimer, QTime, QDate
+
+# ---------------------------
+# BSOD FAKE
+# ---------------------------
+class BSOD(QWidget):
+    def __init__(self, erro):
+        super().__init__()
+        self.setWindowTitle("Erro Fatal")
+        self.setGeometry(0, 0, 800, 600)
+
+        palette = QPalette()
+        palette.setColor(QPalette.Window, QColor(0, 0, 150))
+        self.setPalette(palette)
+        self.setAutoFillBackground(True)
+
+        layout = QVBoxLayout()
+        texto = QLabel(f"😵 Ocorreu um erro fatal.\nCódigo: {erro}")
+        texto.setStyleSheet("color: white; font-size: 24px;")
+        layout.addWidget(texto)
+
+        self.setLayout(layout)
+
+# ---------------------------
+# BLOCO DE NOTAS
+# ---------------------------
+class BlocoNotas(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Bloco de Notas")
+        self.setGeometry(300, 300, 400, 300)
+
+        layout = QVBoxLayout()
+        self.texto = QTextEdit(self)
+        layout.addWidget(self.texto)
+
+        salvar = QPushButton("Salvar")
+        salvar.clicked.connect(self.salvar_arquivo)
+        layout.addWidget(salvar)
+
+        self.setLayout(layout)
+
+    def salvar_arquivo(self):
+        QMessageBox.information(self, "Salvar", "Arquivo salvo! (fake)")
+
+# ---------------------------
+# CALCULADORA
+# ---------------------------
+class Calculadora(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Calculadora")
+        self.setGeometry(300, 300, 300, 200)
+
+        layout = QVBoxLayout()
+        self.display = QLineEdit()
+        layout.addWidget(self.display)
+
+        botoes = [
+            ["1","2","3","+"],
+            ["4","5","6","-"],
+            ["7","8","9","*"],
+            ["0","C","=","/"]
+        ]
+
+        for linha in botoes:
+            h = QHBoxLayout()
+            for n in linha:
+                btn = QPushButton(n)
+                btn.clicked.connect(lambda _, x=n: self.add(x))
+                h.addWidget(btn)
+            layout.addLayout(h)
+
+        self.setLayout(layout)
+
+    def add(self, valor):
+        if valor == "C":
+            self.display.clear()
+        elif valor == "=":
+            try:
+                self.display.setText(str(eval(self.display.text())))
+            except:
+                self.display.setText("Erro")
+        else:
+            self.display.setText(self.display.text() + valor)
+
+# ---------------------------
+# EXPLORADOR DE ARQUIVOS FAKE
+# ---------------------------
+class Explorer(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Explorador de Arquivos")
+        self.setGeometry(300, 300, 400, 300)
+
+        layout = QVBoxLayout()
+        lista = QListWidget()
+        lista.addItems(["Documentos", "Imagens", "Downloads", "System32", "Desktop"])
+        layout.addWidget(lista)
+
+        self.setLayout(layout)
+
+# ---------------------------
+# RELÓGIO
+# ---------------------------
+class Relogio(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Relógio")
+        self.setGeometry(300, 300, 200, 100)
+
+        layout = QVBoxLayout()
+        self.label = QLabel()
+        self.label.setStyleSheet("font-size: 24px;")
+        layout.addWidget(self.label)
+
+        timer = QTimer(self)
+        timer.timeout.connect(self.atualizar)
+        timer.start(1000)
+
+        self.setLayout(layout)
+        self.atualizar()
+
+    def atualizar(self):
+        hora = QTime.currentTime().toString("HH:mm:ss")
+        data = QDate.currentDate().toString("dd/MM/yyyy")
+        self.label.setText(f"{hora}\n{data}")
+
+# ---------------------------
+# GERENCIADOR DE TAREFAS FAKE
+# ---------------------------
+class TaskManager(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Gerenciador de Tarefas")
+        self.setGeometry(300, 300, 300, 200)
+
+        layout = QVBoxLayout()
+        lista = QListWidget()
+        lista.addItems(["explorer.exe", "cmd.exe", "notepad.exe", "system.exe"])
+        layout.addWidget(lista)
+
+        self.setLayout(layout)
+
+# ---------------------------
+# LOJA DE APPS FAKE
+# ---------------------------
+class LojaDeApps(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Loja de Apps")
+        self.setGeometry(300, 300, 400, 300)
+
+        layout = QVBoxLayout()
+        titulo = QLabel("🛒 Loja de Apps Fake")
+        titulo.setStyleSheet("font-size: 18px; font-weight: bold;")
+        layout.addWidget(titulo)
+
+        self.lista = QListWidget()
+        self.lista.addItems([
+            "Bloco de Notas",
+            "Calculadora",
+            "Explorador de Arquivos",
+            "Relógio",
+            "Gerenciador de Tarefas",
+            "Paint Fake",
+            "Navegador Fake",
+            "Jogos"
+        ])
+        layout.addWidget(self.lista)
+
+        instalar = QPushButton("Instalar App Selecionado")
+        instalar.clicked.connect(self.instalar_app)
+        layout.addWidget(instalar)
+
+        self.setLayout(layout)
+
+    def instalar_app(self):
+        app = self.lista.currentItem()
+        if app:
+            QMessageBox.information(self, "Instalação", f"O app '{app.text()}' foi instalado com sucesso! (fake)")
+        else:
+            QMessageBox.warning(self, "Erro", "Selecione um app para instalar.")
+
+# ---------------------------
+# CMD COM VIRUS + SFC + DEL SYSTEM32
+# ---------------------------
+class TerminalCMD(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("CMD")
+        self.setGeometry(300, 300, 500, 300)
+
+        layout = QVBoxLayout()
+
+        self.saida = QTextEdit()
+        self.saida.setReadOnly(True)
+        self.saida.append("Microsoft Windows [Versão 10.0.19045]\n(c) MiniSO Corporation. Todos os direitos reservados.\n")
+        layout.addWidget(self.saida)
+
+        self.entrada = QLineEdit()
+        self.entrada.returnPressed.connect(self.executar)
+        layout.addWidget(self.entrada)
+
+        self.setLayout(layout)
+
+    def executar(self):
+        comando = self.entrada.text().lower()
+        self.saida.append(f"C:\\> {comando}")
+
+        if comando == "virus":
+            self.saida.append("Iniciando vírus...\n")
+            for i in range(0, 101, 10):
+                self.saida.append(f"Progresso: {i}%")
+                QApplication.processEvents()
+                QTimer.singleShot(100, lambda: None)
+            self.close()
+            self.bsod = BSOD("VIRUS_DETECTADO")
+            self.bsod.show()
+
+        elif comando == "sfc /scannow":
+            self.saida.append("Iniciando verificação...\n")
+            for i in range(0, 101, 5):
+                self.saida.append(f"Verificando: {i}%")
+                QApplication.processEvents()
+                QTimer.singleShot(80, lambda: None)
+            self.saida.append("Nenhum erro encontrado.\n")
+
+        elif comando == "del system32":
+            self.saida.append("Tentando deletar System32...\n")
+            for i in range(0, 101, 20):
+                self.saida.append(f"Apagando arquivos: {i}%")
+                QApplication.processEvents()
+                QTimer.singleShot(100, lambda: None)
+            self.close()
+            self.bsod = BSOD("SYSTEM32_REMOVIDO")
+            self.bsod.show()
+
+        elif comando == "exit":
+            self.close()
+
+        else:
+            self.saida.append("Comando inválido.\n")
+
+        self.entrada.clear()
+# ---------------------------
+# CONFIGURAÇÕES (ALTERAR LOGIN)
+# ---------------------------
+class Configuracoes(QWidget):
+
+    def __init__(self, login_ref):
+        super().__init__()
+        self.setWindowTitle("Configurações")
+        self.setGeometry(300, 300, 300, 200)
+
+        self.login_ref = login_ref
+
+        layout = QVBoxLayout()
+
+        self.novo_user = QLineEdit()
+        self.novo_user.setPlaceholderText("Novo usuário")
+        layout.addWidget(self.novo_user)
+
+        self.nova_senha = QLineEdit()
+        self.nova_senha.setPlaceholderText("Nova senha")
+        self.nova_senha.setEchoMode(QLineEdit.Password)
+        layout.addWidget(self.nova_senha)
+
+        btn_salvar = QPushButton("Salvar")
+        btn_salvar.clicked.connect(self.salvar)
+        layout.addWidget(btn_salvar)
+
+        self.setLayout(layout)
+
+    def salvar(self):
+        # Atualiza as credenciais do login
+        self.login_ref.user = self.novo_user.text()
+        self.login_ref.passwd = self.nova_senha.text()
+        # Mensagem de confirmação
+        QMessageBox.information(self, "Configurações", "Usuário e senha alterados com sucesso!")
+        # Fecha a janela
+        self.close()
+
+# ---------------------------
+# MENU PRINCIPAL
+# ---------------------------
+class MiniWindows(QWidget):
+    def __init__(self, login_ref):
+        super().__init__()
+        self.setWindowTitle("Mini Windows")
+        self.setGeometry(200, 200, 300, 400)
+
+        self.login_ref = login_ref
+        self.janelas_abertas = []  # mantém referência às janelas
+
+        layout = QVBoxLayout()
+
+        botoes = [
+            ("CMD", TerminalCMD),
+            ("Bloco de Notas", BlocoNotas),
+            ("Calculadora", Calculadora),
+            ("Explorador", Explorer),
+            ("Relógio", Relogio),
+            ("Gerenciador de Tarefas", TaskManager),
+            ("Loja de Apps", LojaDeApps),
+            ("Configurações", lambda: Configuracoes(self.login_ref))
+        ]
+
+        for nome, classe in botoes:
+            btn = QPushButton(nome)
+            btn.clicked.connect(lambda _, c=classe: self.abrir(c))
+            layout.addWidget(btn)
+
+        self.setLayout(layout)
+
+    def abrir(self, classe):
+        janela = classe() if not callable(classe) else classe()
+        janela.show()
+        self.janelas_abertas.append(janela)  # mantém referência
+
+# ---------------------------
+# LOGIN
+# ---------------------------
+class Login(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Login - Mini Windows")
+        self.setGeometry(300, 300, 300, 150)
+
+        layout = QVBoxLayout()
+
+        self.usuario = QLineEdit()
+        self.usuario.setPlaceholderText("Usuário")
+        layout.addWidget(self.usuario)
+
+        self.senha = QLineEdit()
+        self.senha.setPlaceholderText("Senha")
+        self.senha.setEchoMode(QLineEdit.Password)
+        layout.addWidget(self.senha)
+
+        btn_login = QPushButton("Entrar")
+        btn_login.clicked.connect(self.verificar_login)
+        layout.addWidget(btn_login)
+
+        self.setLayout(layout)
+
+        # credenciais padrão
+        self.user = "admin"
+        self.passwd = "1234"
+
+    def verificar_login(self):
+        if self.usuario.text() == self.user and self.senha.text() == self.passwd:
+            QMessageBox.information(self, "Login", "Bem-vindo ao Mini Windows!")
+            self.close()
+            self.menu = MiniWindows(self)
+            self.menu.show()
+        else:
+            QMessageBox.warning(self, "Erro", "Usuário ou senha inválidos.")
+
+# ---------------------------
+# EXECUTAR O SISTEMA
+# ---------------------------
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    login = Login()
+    login.show()
+    sys.exit(app.exec_())
